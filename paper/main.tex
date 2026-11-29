@@ -1,0 +1,379 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, calc}
+\usepackage{flushend}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Academic color palette for TikZ diagrams
+\definecolor{navy}{HTML}{1B365D}
+\definecolor{lightblue}{HTML}{EEF3F8}
+\definecolor{terracotta}{HTML}{A84A28}
+\definecolor{lightorange}{HTML}{FDF2EC}
+\definecolor{sage}{HTML}{2E6B4E}
+\definecolor{lightgreen}{HTML}{EDF6F1}
+\definecolor{crimson}{HTML}{9E2A2B}
+\definecolor{lightred}{HTML}{FBEFEF}
+\definecolor{slate}{HTML}{334155}
+\definecolor{lightgray}{HTML}{F1F5F9}
+
+\begin{document}
+
+\title{Beyond Vibe Coding: An Integrative Review of GenAI's Double Fragility and a Socratic-Security Architecture for Computing Education}
+
+\author{
+\IEEEauthorblockN{Luanderson Pimenta Mendes}
+\IEEEauthorblockA{\textit{Department of Computer Engineering} \\
+\textit{Universidade de Franca (UNIFRAN)}\\
+Franca, SP, Brazil \\
+contato@luanderson.dev.br \\
+ORCID: 0009-0000-8236-6054}
+}
+
+\maketitle
+
+\begin{abstract}
+The rapid adoption of Generative Artificial Intelligence (GenAI) in software engineering has introduced a \textit{double fragility}: developers produce code faster, yet empirical studies report declining code comprehension, reduced independent persistence, and systemic security vulnerabilities. Although Socratic AI tutors mitigate cognitive over-reliance, existing educational systems do not natively integrate automated security auditing into the learning workflow. To address this gap, we conducted an integrative literature review following Whittemore and Knafl's methodology, thematic synthesis (Cruzes and Dyb\aa), and PRISMA 2020 guidelines, analyzing 13 primary academic and industry studies published between January 2024 and April 2026. Our synthesis identifies three structural gaps: the absence of native security validation in Socratic programming tutors, the lack of behavior-driven adaptive scaffolding, and weak multidimensional assessment instruments. Grounded in these findings, we propose a three-layer conceptual architecture---governed by six systemic requirements (RS1--RS6)---that couples an adaptive Socratic agent, a multidimensional evaluator, and an automated Static/Dynamic Application Security Testing (SAST/DAST) pipeline mapped to the Common Weakness Enumeration (CWE) taxonomy. Finally, we specify an eight-week randomized controlled trial (RCT) protocol ($n=90$) to empirically evaluate the architecture's impact on code comprehension, independent persistence, and vulnerability density.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Generative AI, Software Engineering Education, Socratic Tutoring, SAST/DAST, Secure Coding, Integrative Review.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Generative Artificial Intelligence (GenAI) has fundamentally reshaped the Software Development Life Cycle (SDLC), shifting the role of software engineers from manual code authors to orchestrators of Large Language Models (LLMs) and autonomous agents. According to the 2025 Stack Overflow Developer Survey ($n > 49{,}000$), approximately 84\% of developers worldwide already integrate or plan to integrate AI coding assistants into their workflows \cite{stackoverflow2025}. GitHub telemetry indicates that AI accounts for roughly 46\% of newly written code among active Copilot users---reaching 61\% in Java projects \cite{github2025}---while Gartner projects that 90\% of enterprise software engineers will rely on AI coding assistants by 2028, up from less than 14\% in early 2024 \cite{gartner2025}. Large-scale field experiments corroborate immediate throughput gains: across three enterprises ($n = 4{,}867$), Cui et al.\ \cite{cui2025} observed a 26.08\% increase in completed tasks, with the strongest relative gains among less experienced developers.
+
+However, rapid adoption has exposed a troubling set of empirical contradictions. Developer trust in the accuracy of AI-generated code fell sharply from 70\% in 2023 to 29\% in 2025, a phenomenon termed the \textit{Trust Gap} \cite{stackoverflow2025}. In a randomized controlled trial (RCT) with experienced open-source developers working on mature repositories, Becker et al.\ \cite{becker2025} found that AI assistance \textit{increased} task completion time by 19\%, even though participants perceived a substantial speedup. Beyond temporal distortion, Shen and Tamkin \cite{shen2026} demonstrated that engineers using AI scored 17 percentage points lower on comprehension assessments of their own recently generated code (50\% vs.\ 67\%, Cohen's $d = 0.738$), with the steepest deficit in debugging. Convergently, Liu et al.\ \cite{liug2026} showed across three RCTs ($n = 1{,}222$) that direct-answer AI assistance erodes persistence and independent performance once the tool is removed.
+
+Compounding these cognitive risks, AI-generated code exhibits systemic security flaws. A systematic review by Basic and Giaretta \cite{basic2025} highlighted pervasive authentication failures, command injection, and hardcoded credentials. The CWEval benchmark \cite{peng2025} quantified a 25 to 35 percentage-point gap between functionally correct code and code that is both functional and secure, while Veracode's evaluation of over 100 LLMs found OWASP Top 10 vulnerabilities in 45\% of generated samples, with no positive correlation between model size and security \cite{veracode2025}.
+
+Together, these findings define a \textit{double fragility}: developers generate code at an accelerated pace while losing the cognitive mastery required to audit its security and correctness---a risk intensified by \textit{vibe coding} (passive acceptance of model outputs) and \textit{shallow learning}. While recent Socratic AI tutoring systems demonstrate promising cognitive mitigation \cite{sunil2025, liuj2024, groher2026}, none natively couple Socratic dialogue with automated security verification.
+
+This paper investigates the following research question: \textit{What technical and pedagogical gaps exist in the 2024--2026 literature on GenAI in software development, and how can an educational platform be conceptually architected to address them?} Our main contributions are threefold:
+\begin{enumerate}
+    \item An integrative review and thematic synthesis of 13 primary academic and industry studies (2024--2026) mapping adoption, cognitive/security risks, and Socratic pedagogy;
+    \item A three-layer conceptual architecture (governed by six literature-derived systemic requirements, RS1--RS6) that unifies adaptive Socratic tutoring with automated SAST/DAST security feedback; and
+    \item A formal eight-week RCT protocol ($n=90$) designed to empirically validate the framework in computing education.
+\end{enumerate}
+
+\section{Methodology}
+
+\subsection{Study Design}
+We conducted a qualitative, descriptive-exploratory integrative literature review following Whittemore and Knafl \cite{whittemore2005}, combined with the thematic synthesis framework for empirical software engineering by Cruzes and Dyb\aa{} \cite{cruzes2011} and reported in alignment with PRISMA 2020 \cite{page2021}. An integrative design was chosen over a strict systematic review because the rapidly evolving GenAI ecosystem requires triangulating peer-reviewed empirical studies with primary industry telemetry (gray literature) unavailable in traditional academic venues.
+
+\subsection{Search Strategy and Data Sources}
+Searches were conducted across three academic indexers, one preprint repository, one complementary search engine, and primary industry research sources (Table~\ref{tab:sources}). The temporal window was restricted to publications from \textbf{January 2024 to April 2026} to reflect contemporary LLM capabilities, excluding foundational methodological references cited solely to ground the review protocol \cite{whittemore2005, kitchenham2007, cruzes2011, page2021}.
+
+\begin{table}[t]
+\centering
+\caption{Data Sources Consulted in the Integrative Review}
+\label{tab:sources}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}llX@{}}
+\toprule
+\textbf{Category} & \textbf{Source} & \textbf{Rationale} \\ \midrule
+Academic DB & IEEE Xplore & Core computer and software eng. venue \\
+Academic DB & ACM Digital Library & Computing education reference \\
+Academic DB & Scopus & Broad multidisciplinary indexing \\
+Preprints & arXiv (\texttt{cs.SE,CY,LG}) & Emerging AI and SE research \\
+Search Engine & Google Scholar & Theses and complementary coverage \\
+Gray Lit. & Stack Overflow, Veracode, & Primary industry telemetry and \\
+          & GitHub, METR, Anthropic, & large-scale security/adoption data \\
+          & Gartner & \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Three English Boolean search strings were structured around our thematic axes (full database-specific adaptations are available in our replication package):
+{\raggedright\footnotesize
+\begin{itemize}
+    \item \textbf{Axis 1 (Adoption \& Productivity):} \texttt{("generative AI" OR "GenAI" OR "LLM" OR "AI coding assistant" OR "Copilot") AND ("software development" OR "software engineering") AND ("adoption" OR "productivity" OR "developer survey" OR "market")}.
+    \item \textbf{Axis 2 (Cognitive \& Security Risks):} \texttt{("generative AI" OR "LLM" OR "Copilot" OR "ChatGPT") AND ("code security" OR "vulnerability" OR "cognitive load" OR "over-reliance" OR "shallow learning" OR "trust")}.
+    \item \textbf{Axis 3 (Socratic Pedagogy \& Platforms):} \texttt{("generative AI" OR "LLM" OR "intelligent tutoring system") AND ("programming education" OR "computer science education" OR "software engineering education") AND ("Socratic" OR "adaptive learning" OR "scaffolding" OR "metacognition")}.
+\end{itemize}
+}
+
+\subsection{Selection Criteria and PRISMA Workflow}
+Included studies met all criteria: (i) published between January 2024 and April 2026; (ii) written in English or Portuguese; (iii) peer-reviewed articles, indexed conference proceedings, recognized theses, or primary technical reports from established industry organizations; (iv) alignment with at least one thematic axis; and (v) full-text availability. We excluded opinion pieces, secondary news aggregators, non-empirical blog posts, duplicates, promotional materials, and studies outside software development or computing education.
+
+As illustrated in Fig.~\ref{fig:prisma}, database and gray-literature searches identified $n = 420$ records ($412$ academic, $8$ gray literature). After removing $53$ duplicates, $367$ records underwent title and abstract screening, excluding $312$ out-of-scope entries. Of the $55$ full-text documents assessed for eligibility, $42$ were excluded due to scope mismatch, language, or lack of verifiable primary empirical data, yielding a final corpus of \textbf{$n = 13$ primary studies} ($5$ in Axis 1, $5$ in Axis 2, and $3$ in Axis 3).
+
+\subsection{Data Extraction and Thematic Synthesis}
+For each included study, nine standardized attributes were extracted: identifier, study type, context, sample size, evaluated AI tools, primary metric, key finding, thematic axis, and declared limitations. Following Cruzes and Dyb\aa{} \cite{cruzes2011}, extracted data underwent open coding, axial grouping into preliminary categories across the three axes, and integrative translation into cross-cutting research gaps that directly informed the conceptual architecture in Section~IV.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    stage/.style={rectangle, rounded corners=2pt, fill=navy, text=white, font=\sffamily\scriptsize\bfseries, minimum width=2.6cm, minimum height=0.45cm, align=center},
+    box/.style={rectangle, rounded corners=2pt, draw=navy, fill=lightblue, thick, text width=4.1cm, align=left, inner sep=5pt},
+    excl/.style={rectangle, rounded corners=2pt, draw=crimson, fill=lightred, thick, text width=3.5cm, align=left, inner sep=5pt},
+    final/.style={rectangle, rounded corners=2pt, draw=navy, fill=lightblue, very thick, text width=8.6cm, align=left, inner sep=6pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, color=slate},
+    earrow/.style={-{Stealth[length=2.2mm]}, thick, dashed, color=crimson}
+]
+    % Identification
+    \node[stage] (st1) at (0, 0) {IDENTIFICATION};
+    \node[box, text width=3.95cm, anchor=north west] (id1) at (-4.5, -0.55) {\textbf{Academic Databases}\\IEEE Xplore, ACM DL, Scopus, arXiv, Google Scholar\\\textbf{$n = 412$}};
+    \node[box, text width=3.95cm, anchor=north east] (id2) at (4.5, -0.55) {\textbf{Gray Literature}\\Stack Overflow, Veracode, GitHub, METR, Anthropic, Gartner\\\textbf{$n = 8$}};
+
+    % Screening
+    \node[stage] (st2) at (0, -2.75) {SCREENING};
+    \node[box, anchor=north west] (scr) at (-4.5, -3.3) {\textbf{Records Screened}\\Duplicates removed ($n = 53$)\\\textbf{$n = 367$}};
+    \node[excl, anchor=north east] (exc1) at (4.5, -3.3) {\textbf{Excluded (Title/Abstract)}\\Out of scope or language\\\textbf{$n = 312$}};
+
+    % Eligibility
+    \node[stage] (st3) at (0, -5.25) {ELIGIBILITY};
+    \node[box, anchor=north west] (elig) at (-4.5, -5.8) {\textbf{Full-Text Assessed}\\Complete reading \& criteria check\\\textbf{$n = 55$}};
+    \node[excl, anchor=north east] (exc2) at (4.5, -5.8) {\textbf{Excluded (Full-Text)}\\Scope, quality, non-primary data\\\textbf{$n = 42$}};
+
+    % Included
+    \node[stage] (st4) at (0, -7.75) {INCLUDED};
+    \node[final, anchor=north] (inc) at (0, -8.3) {\textbf{Primary Studies Included in Thematic Synthesis ($n = 13$)}\\[3pt]
+    $\bullet$ Axis 1 (Adoption \& Productivity): 5 studies\\
+    $\bullet$ Axis 2 (Cognitive \& Security Risks): 5 studies \textit{(Becker et al.\ bridges Axes 1 \& 2)}\\
+    $\bullet$ Axis 3 (Socratic Pedagogy \& Platforms): 3 studies};
+
+    % Arrows
+    \draw[arrow] (st1.south) -- ++(0,-0.12) -| (id1.north);
+    \draw[arrow] (st1.south) -- ++(0,-0.12) -| (id2.north);
+    \draw[arrow] (id1.south) -- ++(0,-0.22) -| (st2.north);
+    \draw[arrow] (id2.south) -- ++(0,-0.22) -| (st2.north);
+    \draw[arrow] (st2.south) -- ++(0,-0.12) -| (scr.north);
+    \draw[earrow] (scr.east) -- (exc1.west);
+    \draw[arrow] (scr.south) -- ++(0,-0.22) -| (st3.north);
+    \draw[arrow] (st3.south) -- ++(0,-0.12) -| (elig.north);
+    \draw[earrow] (elig.east) -- (exc2.west);
+    \draw[arrow] (elig.south) -- ++(0,-0.22) -| (st4.north);
+    \draw[arrow] (st4.south) -- (inc.north);
+\end{tikzpicture}%
+}
+\caption{PRISMA 2020 study selection flow diagram adapted from \cite{page2021}.}
+\label{fig:prisma}
+\end{figure}
+
+\section{Review Findings and Research Gaps}
+
+Table~\ref{tab:corpus} summarizes the 13 primary studies included in the thematic synthesis. Eleven of the 13 studies were published in 2025 or 2026, underscoring the rapid consolidation of empirical evidence on GenAI in software engineering.
+
+\begin{table*}[t]
+\centering
+\caption{Synthesis of Included Primary Studies ($n = 13$, Jan.\ 2024 -- Apr.\ 2026)}
+\label{tab:corpus}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{@{}lllXc@{}}
+\toprule
+\textbf{Study} & \textbf{Type} & \textbf{Sample} & \textbf{Primary Metric / Finding} & \textbf{Axis} \\ \midrule
+Stack Overflow (2025) \cite{stackoverflow2025} & Survey & 49,000+ devs & 84\% adoption; Trust Gap fell from 70\% to 29\% & 1 \\
+Cui et al.\ (2025) \cite{cui2025} & Field exp. & 4,867 devs & +26.08\% completed tasks (stronger for juniors) & 1 \\
+Becker et al.\ (2025) \cite{becker2025} & RCT & 16 senior devs & +19\% completion time despite perceived speedup & 1 / 2 \\
+GitHub (2025) \cite{github2025} & Telemetry & Copilot users & $\sim$46\% AI-generated code (61\% in Java) & 1 \\
+Gartner (2025) \cite{gartner2025} & Market study & Enterprise SE & Projected 90\% adoption by 2028 ($<$14\% in 2024) & 1 \\
+Basic \& Giaretta (2025) \cite{basic2025} & SLR & 20 studies & 10 recurring CWE/security vulnerability classes & 2 \\
+Peng et al.\ (2025) \cite{peng2025} & Benchmark & 119 tasks, 31 CWE & 25--35 pp gap between functional and secure code & 2 \\
+Veracode (2025) \cite{veracode2025} & Tech.\ report & 80 tasks, 100+ LLMs & OWASP Top 10 flaws in 45\% of samples & 2 \\
+Shen \& Tamkin (2026) \cite{shen2026} & RCT & 52 engineers & $-$17 pp comprehension (50\% vs.\ 67\%, $d=0.738$) & 2 \\
+Liu, G.\ et al.\ (2026) \cite{liug2026} & 3 RCTs & 1,222 participants & Lower persistence after AI removal (direct answers) & 2 \\
+Sunil \& Thakkar (2025) \cite{sunil2025} & Field study & University CS & $>$75\% substantive metacognitive reflections & 3 \\
+Groher et al.\ (2026) \cite{groher2026} & System + eval. & Intro.\ CS course & Curricular RAG + Socratic hints; bypass attempts & 3 \\
+Liu, J.\ et al.\ (2024) \cite{liuj2024} & Fine-tuning & 35,000 dialogues & SocraticLM outperforms GPT-4 by $>$12\% & 3 \\ \bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Axis 1: Adoption and the Productivity Paradox}
+Industry telemetry confirms near-universal adoption of GenAI coding tools, led by OpenAI GPT (81.4\%), Claude Sonnet (42.8\%), and Gemini (35.3\%) \cite{stackoverflow2025}. While large-scale field experiments confirm substantial task throughput gains (+26.08\%) \cite{cui2025}, developer confidence in AI accuracy dropped from 70\% in 2023 to 29\% in 2025 \cite{stackoverflow2025}. Crucially, Becker et al.\ \cite{becker2025} demonstrated across 246 paired tasks with experienced open-source maintainers that AI assistance slowed completion by 19\% due to the cognitive overhead of auditing syntactically plausible but architecturally misaligned suggestions---revealing a sharp divergence between perceived and actual productivity.
+
+\subsection{Axis 2: Cognitive Erosion and Systemic Security Risks}
+Empirical evidence reveals two interlocking vulnerabilities that define GenAI's \textit{double fragility}. Cognitively, Shen and Tamkin \cite{shen2026} found that engineers using AI scored 17 percentage points lower when quizzed on their own recently produced code ($p = 0.01$), with the sharpest decline in debugging---evidence of \textit{shallow learning}. Across three RCTs ($n=1{,}222$), Liu et al.\ \cite{liug2026} showed that reduced persistence and independent performance after tool removal occurred specifically among the 61\% of users who requested direct answers, whereas users requesting conceptual hints showed no degradation.
+
+Technically, Basic and Giaretta \cite{basic2025} documented widespread authentication flaws, command injection, and hardcoded secrets in LLM outputs. Peng et al.\ \cite{peng2025} quantified a 25--35 percentage-point gap between functional correctness and simultaneous functional-and-security compliance (e.g., GPT-4o dropping from $\sim$90\% functional pass rate to $\sim$65\% secure pass rate). Veracode \cite{veracode2025} confirmed OWASP Top 10 vulnerabilities in 45\% of samples across 100+ LLMs, with no positive correlation between model scale and security, establishing code insecurity as a systemic rather than scale-dependent defect.
+
+\subsection{Axis 3: Active Socratic Pedagogy}
+Recent educational systems counteract passive reliance through three converging principles: \textit{guardrails} (refusing direct solutions), \textit{scaffolding} (graduated hints), and \textit{induced metacognition}. Sunil and Thakkar \cite{sunil2025} reported that over 75\% of students using SocraticAI shifted from vague help-seeking to structured problem decomposition within two to three weeks. Liu et al.\ \cite{liuj2024} fine-tuned SocraticLM on 35,000 multi-turn dialogues using a Dean--Teacher--Student multi-agent pipeline, outperforming GPT-4 by over 12\% across five pedagogical dimensions. Similarly, Groher et al.\ \cite{groher2026} deployed a curricular RAG-based Socratic tutor in introductory programming, but observed that students frequently attempted to bypass guardrails to extract direct implementations.
+
+\subsection{Identified Structural Gaps}
+Cross-axis synthesis exposes three unresolved gaps:
+\begin{enumerate}
+    \item \textbf{Absence of native security validation in Socratic tutors:} Existing systems \cite{sunil2025, liuj2024, groher2026} promote conceptual reasoning but never close the formative loop with automated SAST/DAST auditing.
+    \item \textbf{Lack of behavior-driven adaptation:} Current tutors apply static interaction policies regardless of whether a student exhibits passive bypass behavior or autonomous inquiry \cite{groher2026}.
+    \item \textbf{Weak multidimensional assessment:} Evaluations rely predominantly on usage frequency and satisfaction rather than separately measuring code comprehension, prompt quality, and vulnerability detection.
+\end{enumerate}
+
+\section{Proposed Conceptual Architecture}
+
+To address these gaps simultaneously, we specify a three-layer conceptual architecture governed by six literature-derived systemic requirements (Table~\ref{tab:reqs}).
+
+\begin{table}[t]
+\centering
+\caption{Systemic Requirements Derived from the Literature}
+\label{tab:reqs}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\columnwidth}{@{}llX@{}}
+\toprule
+\textbf{ID} & \textbf{Dimension} & \textbf{Specification} \\ \midrule
+RS1 & Socratic Guardrails & Refuse direct solutions; guide via escalated questioning \cite{liuj2024, liug2026}. \\
+RS2 & Adaptability & Classify usage profiles and modulate hint explicitness dynamically \cite{groher2026}. \\
+RS3 & Assessment & Independently score comprehension, prompt quality, and critical thinking \cite{shen2026}. \\
+RS4 & Security Loop & Run SAST/DAST on submissions and route CWE findings to the Socratic agent \cite{peng2025, veracode2025}. \\
+RS5 & Traceability & Log all interactions structurally to refine learner profiles iteratively. \\
+RS6 & Transparency & Deliver a consolidated three-dimensional diagnostic report per track. \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{High-Level Three-Layer Design}
+As shown in Fig.~\ref{fig:arch}, the platform separates concerns across three layers decoupled by an asynchronous event bus: (i) the \textit{Presentation Layer}, housing an integrated coding editor/terminal, a Socratic dialogue pane, and a feedback dashboard; (ii) the \textit{Orchestration Layer}, executing three specialized engines; and (iii) the \textit{Persistence Layer}, storing versioned code artifacts, dialogue histories, and evolving usage profiles.
+
+\begin{figure*}[t]
+\centering
+\resizebox{0.94\textwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    layerhdr/.style={rectangle, rounded corners=2pt, text=white, font=\sffamily\footnotesize\bfseries, minimum width=15.6cm, minimum height=0.55cm, align=left, text width=15.2cm, inner xsep=6pt},
+    comp/.style={rectangle, rounded corners=3pt, fill=white, thick, text width=4.65cm, minimum height=1.55cm, align=center, inner sep=5pt},
+    bus/.style={rectangle, rounded corners=2pt, fill=slate, text=white, font=\sffamily\footnotesize\bfseries, minimum width=15.6cm, minimum height=0.6cm, align=center},
+    biarrow/.style={{Stealth[length=2.2mm]}-{Stealth[length=2.2mm]}, thick, color=slate}
+]
+    % Layer 1: Presentation
+    \node[layerhdr, fill=navy] (hdr1) at (0, 5.1) {PRESENTATION LAYER (Student Interface)};
+    \node[comp, draw=navy] (p1) at (-5.2, 3.85) {\textbf{Coding Environment}\\Integrated editor, terminal,\\submission \& execution};
+    \node[comp, draw=navy] (p2) at (0, 3.85) {\textbf{Socratic Dialogue}\\Conversational pane with\\pedagogical AI agent (RS1)};
+    \node[comp, draw=navy] (p3) at (5.2, 3.85) {\textbf{Feedback Dashboard}\\Consolidated three-dimensional\\diagnostic report per track (RS6)};
+    \begin{scope}[on background layer]
+        \node[rectangle, rounded corners=3pt, draw=navy, fill=lightblue, fit=(hdr1)(p1)(p3), inner sep=5pt] (layer1) {};
+    \end{scope}
+
+    % Event Bus
+    \node[bus] (ebus) at (0, 2.05) {ASYNCHRONOUS EVENT BUS (Decoupled Structured Messaging)};
+
+    % Layer 2: Orchestration
+    \node[layerhdr, fill=terracotta] (hdr2) at (0, 0.95) {ORCHESTRATION LAYER (Specialized Engines)};
+    \node[comp, draw=terracotta, minimum height=2.0cm] (o1) at (-5.2, -0.5) {\textbf{Adaptive Tracks Engine}\\Finite-state profile modulation\\(\textit{passive, exploratory, autonomous})\\+ cumulative scores (\textbf{RS2})};
+    \node[comp, draw=terracotta, minimum height=2.0cm] (o2) at (0, -0.5) {\textbf{Multidimensional Evaluator}\\Parallel scoring: code comprehension,\\prompt quality \& critical thinking\\(\textbf{RS3})};
+    \node[comp, draw=terracotta, minimum height=2.0cm] (o3) at (5.2, -0.5) {\textbf{Security Validation Engine}\\Automated SAST + DAST pipeline\\mapped to CWE/CVSS $\rightarrow$\\Socratic agent (\textbf{RS4})};
+    \begin{scope}[on background layer]
+        \node[rectangle, rounded corners=3pt, draw=terracotta, fill=lightorange, fit=(hdr2)(o1)(o3), inner sep=5pt] (layer2) {};
+    \end{scope}
+
+    % Layer 3: Persistence
+    \node[layerhdr, fill=sage] (hdr3) at (0, -2.55) {PERSISTENCE LAYER (Structured Storage -- RS5)};
+    \node[comp, draw=sage] (d1) at (-5.2, -3.8) {\textbf{Student Artifacts}\\Versioned code, prompts,\\and submission snapshots};
+    \node[comp, draw=sage] (d2) at (0, -3.8) {\textbf{Pedagogical History}\\Multi-turn dialogues, hints\\served, and quiz scores};
+    \node[comp, draw=sage] (d3) at (5.2, -3.8) {\textbf{Behavioral Usage Profile}\\Iterative learner classification\\from interaction telemetry};
+    \begin{scope}[on background layer]
+        \node[rectangle, rounded corners=3pt, draw=sage, fill=lightgreen, fit=(hdr3)(d1)(d3), inner sep=5pt] (layer3) {};
+    \end{scope}
+
+    % Connectors
+    \draw[biarrow] (-5.2, 2.9) -- (-5.2, 2.35);
+    \draw[biarrow] (0, 2.9) -- (0, 2.35);
+    \draw[biarrow] (5.2, 2.9) -- (5.2, 2.35);
+
+    \draw[biarrow] (-5.2, 1.75) -- (-5.2, 1.4);
+    \draw[biarrow] (0, 1.75) -- (0, 1.4);
+    \draw[biarrow] (5.2, 1.75) -- (5.2, 1.4);
+
+    \draw[biarrow] (-5.2, -1.7) -- (-5.2, -2.1);
+    \draw[biarrow] (0, -1.7) -- (0, -2.1);
+    \draw[biarrow] (5.2, -1.7) -- (5.2, -2.1);
+\end{tikzpicture}%
+}
+\caption{High-level three-layer logical architecture of the proposed educational platform.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Adaptive Tracks Engine (RS2)}
+This engine operates as a finite-state machine modeling three behavioral profiles: \textit{passive} (repeated direct-answer requests, triggering strict Socratic guardrails), \textit{exploratory} (conceptual queries with partial reasoning, receiving moderate scaffolding), and \textit{autonomous} (articulated hypotheses, requiring minimal intervention). State transitions are evaluated over a sliding window of the student's last three interactions based on verbal articulation, prompt specificity, and diagnostic initiative, combined with cumulative assessment scores to select subsequent task complexity.
+
+\subsection{Multidimensional Evaluation Engine (RS3)}
+Three parallel evaluators assess each submission: (i) a \textit{comprehension evaluator} that generates 4--6 dynamic questions on edge cases and side effects---supplemented by deliberate bug injection to test debugging mastery \cite{shen2026}; (ii) a \textit{prompt quality evaluator} that compares student prompts against curated reference prompts via weighted semantic similarity for clarity and specificity; and (iii) a \textit{critical thinking evaluator} that tracks the frequency and depth of student objections to AI outputs and architectural justifications.
+
+\subsection{Automated Security Validation Engine (RS4)}
+The core differentiator of this architecture is its closed-loop security pipeline (Fig.~\ref{fig:cycle}). Every code submission is automatically analyzed by language-specific SAST and, where applicable, DAST tools---for example, Bandit and OWASP ZAP for Python; SpotBugs/FindSecBugs and OWASP ZAP for Java; and ESLint security plugins with Snyk Code for JavaScript/TypeScript. Detected flaws are compiled into a structured report tagged by CWE category, line location, and CVSS severity. Rather than dumping raw alerts on the learner, the report is routed to the Socratic agent, which formulates targeted questions guiding the student to diagnose and remediate the vulnerability until the submission achieves iterative convergence on functional correctness, CWE compliance, and articulated understanding.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[
+    font=\sffamily\footnotesize,
+    student/.style={rectangle, rounded corners=3pt, draw=navy, fill=lightblue, thick, text width=3.1cm, minimum height=1.35cm, align=center, inner sep=4pt},
+    sec/.style={rectangle, rounded corners=3pt, draw=crimson, fill=lightred, thick, text width=3.1cm, minimum height=1.35cm, align=center, inner sep=4pt},
+    agent/.style={rectangle, rounded corners=3pt, draw=terracotta, fill=lightorange, thick, text width=3.1cm, minimum height=1.35cm, align=center, inner sep=4pt},
+    conv/.style={rectangle, rounded corners=3pt, draw=sage, fill=lightgreen, very thick, text width=10.6cm, align=center, inner sep=5pt},
+    arrow/.style={-{Stealth[length=2.2mm]}, thick, color=slate}
+]
+    % Top Row (1 -> 2 -> 3)
+    \node[student] (s1) at (0, 0) {\textbf{1. Code Submission}\\Student submits code\\(with or without AI)};
+    \node[sec] (s2) at (3.85, 0) {\textbf{2. Security Pipeline}\\Automated SAST +\\DAST execution};
+    \node[sec] (s3) at (7.7, 0) {\textbf{3. CWE Report}\\Vulnerability class,\\line \& CVSS severity};
+
+    % Bottom Row (6 <- 5 <- 4)
+    \node[agent] (s4) at (7.7, -2.35) {\textbf{4. Socratic Agent}\\Ingests CWE report \&\\queries learner profile};
+    \node[agent] (s5) at (3.85, -2.35) {\textbf{5. Escalated Hints}\\Targeted questions on\\detected flaws (RS1)};
+    \node[student] (s6) at (0, -2.35) {\textbf{6. Reflection \& Fix}\\Student explains logic\\\& refactors code};
+
+    % Convergence Box
+    \node[conv] (conv) at (3.85, -4.45) {\textbf{Expected Iterative Convergence (RS1, RS3, RS4)}\\Code reaches functional correctness, zero CWE vulnerabilities, and verified student comprehension};
+
+    % Arrows
+    \draw[arrow] (s1.east) -- (s2.west);
+    \draw[arrow] (s2.east) -- (s3.west);
+    \draw[arrow] (s3.south) -- (s4.north);
+    \draw[arrow] (s4.west) -- (s5.east);
+    \draw[arrow] (s5.west) -- (s6.east);
+    \draw[arrow] (s6.north) -- node[left, font=\sffamily\scriptsize, text=slate] {re-submit} (s1.south);
+    \draw[arrow] (s6.south) -- (s6.south |- conv.north);
+\end{tikzpicture}%
+}
+\caption{Integrated formative loop coupling automated SAST/DAST validation with Socratic questioning.}
+\label{fig:cycle}
+\end{figure}
+
+\section{Proposed Empirical Validation Protocol}
+
+Because this contribution is conceptual, we define a rigorous empirical validation protocol structured as a three-arm randomized controlled trial (RCT) with stratified random allocation by prior programming experience:
+\begin{itemize}
+    \item \textbf{Control Group:} Unrestricted access to conventional AI assistants (e.g., Copilot, ChatGPT, Claude) without pedagogical mediation or automated security checks.
+    \item \textbf{Experimental Group A:} Access to the proposed platform with the adaptive tracks and multidimensional evaluation engines active, but with SAST/DAST validation disabled (isolating Socratic effects).
+    \item \textbf{Experimental Group B:} Access to the full platform with all three engines active.
+\end{itemize}
+
+A minimum sample of \textbf{$n = 90$ participants} (30 per arm) provides statistical power of $0.80$ to detect a medium effect size (Cohen's $d = 0.5$) at $\alpha = 0.05$. Three dependent variables are measured: (i) standardized code comprehension quiz scores \cite{shen2026}; (ii) independent task persistence after AI removal \cite{liug2026}; and (iii) vulnerability density in final submissions evaluated blindly via the CWEval benchmark \cite{peng2025}. The trial spans \textbf{eight weeks} (two 90-minute sessions per week: 2 onboarding, 12 core, and 2 post-test sessions), aligning with the window required for metacognitive shifts observed by Sunil and Thakkar \cite{sunil2025}. Execution requires Institutional Review Board (IRB) approval, informed consent, data anonymization, and post-trial equitable access to the full platform for Control and Group A participants.
+
+\section{Threats to Validity and Limitations}
+
+\begin{itemize}
+    \item \textbf{Internal Validity:} Screening and extraction were performed by a single researcher, precluding blind dual-review and inter-rater agreement checks \cite{kitchenham2007, page2021}. We mitigated bias through explicit a priori eligibility criteria, traceable extraction forms, and structured thematic synthesis \cite{cruzes2011}.
+    \item \textbf{Construct Validity:} Incorporating gray literature introduces potential vendor or editorial bias. We mitigated this by excluding secondary news aggregators and non-empirical blogs, and by triangulating industry telemetry against peer-reviewed RCTs and SLRs \cite{whittemore2005}.
+    \item \textbf{External Validity:} The 2024--2026 window captures current LLM behavior but may omit pre-2024 foundational studies and ongoing longitudinal trials. Moreover, the platform remains unimplemented; its real-world effectiveness depends on executing the Section~V RCT.
+    \item \textbf{Conclusion Validity:} Methodological heterogeneity across surveys, RCTs, benchmarks, and SLRs precludes statistical meta-analysis, restricting our synthesis to qualitative-interpretive integration.
+\end{itemize}
+
+\section{Conclusion and Future Work}
+
+Our integrative review of 13 primary studies from 2024--2026 confirms that GenAI adoption in software engineering carries a severe \textit{double fragility}: accelerated code generation paired with declining comprehension, weakened persistence, and systemic security flaws. Because existing Socratic tutors omit automated security verification, we proposed a three-layer architecture (RS1--RS6) that unifies behavior-adaptive Socratic dialogue, multidimensional assessment, and automated SAST/DAST feedback, alongside a concrete eight-week RCT validation protocol.
+
+Future work will proceed along three tracks: (i) implementing a functional prototype prioritizing the SAST/DAST-to-Socratic feedback loop; (ii) executing the proposed RCT in undergraduate computing cohorts; and (iii) extending these deterministic guardrails and observability principles from single-developer tutoring to \textbf{multi-agent autonomous software development workflows} across the SDLC.
+
+\section*{Artifact Availability}
+The complete database-specific search strings, screening logs, and standardized extraction forms for the 13 included studies are publicly available in our replication package at \url{https://github.com/Luanderson-Dev/genai-double-fragility-review} and archived on Zenodo (\url{https://doi.org/10.5281/zenodo.24664705}).
+
+\section*{Acknowledgment}
+The author thanks Prof.\ Gabriel Henrique Campos Bai\~{a}o and the Department of Computer Engineering at Universidade de Franca (UNIFRAN) for their guidance on the undergraduate thesis that originated this study.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
