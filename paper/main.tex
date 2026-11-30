@@ -74,7 +74,16 @@ We conducted a qualitative, descriptive-exploratory integrative literature revie
 \subsection{Search Strategy and Data Sources}
 Searches were conducted across three academic indexers, one preprint repository, one complementary search engine, and primary industry research sources (Table~\ref{tab:sources}). The temporal window was restricted to publications from \textbf{January 2024 to April 2026} to reflect contemporary LLM capabilities, excluding foundational methodological references cited solely to ground the review protocol \cite{whittemore2005, kitchenham2007, cruzes2011, page2021}.
 
-\begin{table}[t]
+Three English Boolean search strings were structured around our thematic axes (full database-specific adaptations are available in our replication package):
+{\raggedright\footnotesize
+\begin{itemize}
+    \item \textbf{Axis 1 (Adoption \& Productivity):} \texttt{("generative AI" OR "GenAI" OR "LLM" OR "AI coding assistant" OR "Copilot") AND ("software development" OR "software engineering") AND ("adoption" OR "productivity" OR "developer survey" OR "market")}.
+    \item \textbf{Axis 2 (Cognitive \& Security Risks):} \texttt{("generative AI" OR "LLM" OR "Copilot" OR "ChatGPT") AND ("code security" OR "vulnerability" OR "cognitive load" OR "over-reliance" OR "shallow learning" OR "trust")}.
+    \item \textbf{Axis 3 (Socratic Pedagogy \& Platforms):} \texttt{("generative AI" OR "LLM" OR "intelligent tutoring system") AND ("programming education" OR "computer science education" OR "software engineering education") AND ("Socratic" OR "adaptive learning" OR "scaffolding" OR "metacognition")}.
+\end{itemize}
+}
+
+\begin{table}[b]
 \centering
 \caption{Data Sources Consulted in the Integrative Review}
 \label{tab:sources}
@@ -93,15 +102,6 @@ Gray Lit. & Stack Overflow, Veracode, & Primary industry telemetry and \\
           & Gartner & \\ \bottomrule
 \end{tabularx}
 \end{table}
-
-Three English Boolean search strings were structured around our thematic axes (full database-specific adaptations are available in our replication package):
-{\raggedright\footnotesize
-\begin{itemize}
-    \item \textbf{Axis 1 (Adoption \& Productivity):} \texttt{("generative AI" OR "GenAI" OR "LLM" OR "AI coding assistant" OR "Copilot") AND ("software development" OR "software engineering") AND ("adoption" OR "productivity" OR "developer survey" OR "market")}.
-    \item \textbf{Axis 2 (Cognitive \& Security Risks):} \texttt{("generative AI" OR "LLM" OR "Copilot" OR "ChatGPT") AND ("code security" OR "vulnerability" OR "cognitive load" OR "over-reliance" OR "shallow learning" OR "trust")}.
-    \item \textbf{Axis 3 (Socratic Pedagogy \& Platforms):} \texttt{("generative AI" OR "LLM" OR "intelligent tutoring system") AND ("programming education" OR "computer science education" OR "software engineering education") AND ("Socratic" OR "adaptive learning" OR "scaffolding" OR "metacognition")}.
-\end{itemize}
-}
 
 \subsection{Selection Criteria and PRISMA Workflow}
 Included studies met all criteria: (i) published between January 2024 and April 2026; (ii) written in English or Portuguese; (iii) peer-reviewed articles, indexed conference proceedings, recognized theses, or primary technical reports from established industry organizations; (iv) alignment with at least one thematic axis; and (v) full-text availability. We excluded opinion pieces, secondary news aggregators, non-empirical blog posts, duplicates, promotional materials, and studies outside software development or computing education.
@@ -215,7 +215,10 @@ Cross-axis synthesis exposes three unresolved gaps:
 
 To address these gaps simultaneously, we specify a three-layer conceptual architecture governed by six literature-derived systemic requirements (Table~\ref{tab:reqs}).
 
-\begin{table}[t]
+\subsection{High-Level Three-Layer Design}
+As shown in Fig.~\ref{fig:arch}, the platform separates concerns across three layers decoupled by an asynchronous event bus: (i) the \textit{Presentation Layer}, housing an integrated coding editor/terminal, a Socratic dialogue pane, and a feedback dashboard; (ii) the \textit{Orchestration Layer}, executing three specialized engines; and (iii) the \textit{Persistence Layer}, storing versioned code artifacts, dialogue histories, and evolving usage profiles.
+
+\begin{table}[b]
 \centering
 \caption{Systemic Requirements Derived from the Literature}
 \label{tab:reqs}
@@ -232,9 +235,6 @@ RS5 & Traceability & Log all interactions structurally to refine learner profile
 RS6 & Transparency & Deliver a consolidated three-dimensional diagnostic report per track. \\ \bottomrule
 \end{tabularx}
 \end{table}
-
-\subsection{High-Level Three-Layer Design}
-As shown in Fig.~\ref{fig:arch}, the platform separates concerns across three layers decoupled by an asynchronous event bus: (i) the \textit{Presentation Layer}, housing an integrated coding editor/terminal, a Socratic dialogue pane, and a feedback dashboard; (ii) the \textit{Orchestration Layer}, executing three specialized engines; and (iii) the \textit{Persistence Layer}, storing versioned code artifacts, dialogue histories, and evolving usage profiles.
 
 \begin{figure*}[t]
 \centering
